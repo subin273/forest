@@ -1,0 +1,611 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>너굴이 숲 생물 백과</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
+<style>
+/* Layout: 위키백과식 문서 구조. 상단 검색 → 제목과 첫 문장 → 본문(왼쪽) + 정보상자(오른쪽).
+   Type: 제목은 Noto Serif KR(백과사전 느낌), 본문은 Noto Sans KR 17px. */
+:root{
+  --bg:#fafcf9; --panel:#f0f5ee; --panel-2:#e6eee2; --line:#cdd8c9;
+  --fg:#1f2a22; --muted:#55655a; --accent:#2f6b3f; --accent-fg:#ffffff;
+  --link:#1d5fa8; --visited:#6a3fa0; --mark:#ffe9a3; --focus:#1d5fa8;
+  --c-plant:#2f7a46; --c-animal:#a8631a; --c-fungi:#0f7a78; --c-bact:#8a3f8f;
+  --art-bg:#e9f1e4;
+  --serif:"Noto Serif KR","Nanum Myeongjo",Georgia,serif;
+  --sans:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121915; --panel:#1a241d; --panel-2:#223027; --line:#33433a;
+    --fg:#e6efe8; --muted:#9fb2a5; --accent:#7fc08f; --accent-fg:#0f1a13;
+    --link:#86b8f0; --visited:#bda0ec; --mark:#5a4a14; --focus:#86b8f0;
+    --c-plant:#7fc08f; --c-animal:#e7a85f; --c-fungi:#59c8c4; --c-bact:#d79bdc;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121915; --panel:#1a241d; --panel-2:#223027; --line:#33433a;
+  --fg:#e6efe8; --muted:#9fb2a5; --accent:#7fc08f; --accent-fg:#0f1a13;
+  --link:#86b8f0; --visited:#bda0ec; --mark:#5a4a14; --focus:#86b8f0;
+  --c-plant:#7fc08f; --c-animal:#e7a85f; --c-fungi:#59c8c4; --c-bact:#d79bdc;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--fg); font-family:var(--sans); font-size:17px; line-height:1.8;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0;
+}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+a.seen{color:var(--visited)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+button{font-family:inherit}
+.wrap{max-width:1040px;margin:0 auto}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:var(--fg);font-family:var(--serif);font-weight:700;font-size:1.2rem;line-height:1.2}
+.brand:hover{text-decoration:none}
+.brand svg{flex:none}
+.brand small{display:block;font-family:var(--sans);font-weight:400;font-size:.72rem;color:var(--muted);letter-spacing:.02em}
+.top .search{flex:1 1 260px;max-width:460px;margin-left:auto}
+
+/* search */
+.search{position:relative}
+.search form{display:flex;gap:0}
+.search input{
+  flex:1;min-width:0;font:inherit;font-size:1rem;line-height:1.4;padding:10px 14px;
+  border:2px solid var(--line);border-right:0;border-radius:10px 0 0 10px;background:var(--bg);color:var(--fg);
+}
+.search input::placeholder{color:var(--muted)}
+.search button.go{
+  font-weight:700;font-size:1rem;padding:0 18px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-fg);
+  border-radius:0 10px 10px 0;cursor:pointer;
+}
+.search.big input{font-size:1.15rem;padding:14px 16px}
+.search.big button.go{font-size:1.1rem;padding:0 24px}
+.sugg{
+  position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border:1px solid var(--line);
+  border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);overflow:hidden;list-style:none;margin:0;padding:4px;
+}
+.sugg li{margin:0}
+.sugg button{
+  display:flex;width:100%;gap:10px;align-items:center;text-align:left;background:none;border:0;color:var(--fg);
+  padding:8px 10px;border-radius:8px;font-size:1rem;cursor:pointer;
+}
+.sugg button[aria-selected="true"],.sugg button:hover{background:var(--panel-2)}
+.sugg .thumb{width:44px;height:33px;border-radius:6px;overflow:hidden;flex:none;background:var(--art-bg)}
+.sugg .thumb svg{display:block;width:100%;height:100%}
+.sugg .sub{font-size:.8rem;color:var(--muted);margin-left:auto}
+
+/* chips */
+.chip{
+  display:inline-block;font-size:.78rem;font-weight:700;line-height:1;padding:5px 9px;border-radius:999px;
+  color:var(--c);background:color-mix(in srgb,var(--c) 15%,var(--bg));border:1px solid color-mix(in srgb,var(--c) 40%,var(--bg));
+}
+.g-plant{--c:var(--c-plant)} .g-animal{--c:var(--c-animal)} .g-fungi{--c:var(--c-fungi)} .g-bact{--c:var(--c-bact)}
+
+/* home */
+.hero{padding:40px 0 28px;display:grid;gap:18px;max-width:720px}
+.hero h1{font-family:var(--serif);font-size:clamp(2rem,6vw,2.9rem);line-height:1.2;margin:0;text-wrap:balance}
+.hero p{margin:0;color:var(--muted);font-size:1.05rem;max-width:56ch}
+.try{font-size:.92rem;color:var(--muted);margin:0}
+.try a{margin-right:10px}
+.find{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0 30px;padding:0;list-style:none}
+.find li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;line-height:1.5}
+.find b{display:block;font-size:.76rem;letter-spacing:.06em;color:var(--accent);margin-bottom:2px}
+.find span{font-size:.95rem}
+.sect-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:16px}
+.sect-h h2{font-family:var(--serif);font-size:1.5rem;margin:0 0 6px}
+.sect-h .prog{font-size:.9rem;color:var(--muted);margin-bottom:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding:0;margin:0 0 40px;list-style:none}
+.card{display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden;color:var(--fg);background:var(--bg);height:100%}
+.card:hover{text-decoration:none;border-color:var(--accent)}
+.card .pic{background:var(--art-bg);aspect-ratio:4/3;position:relative}
+.card .pic svg{display:block;width:100%;height:100%}
+.card .body{padding:12px 14px 14px;display:grid;gap:6px}
+.card h3{margin:0;font-family:var(--serif);font-size:1.25rem;line-height:1.3;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.card p{margin:0;font-size:.92rem;color:var(--muted);line-height:1.6}
+.tick{font-size:.75rem;font-weight:700;color:var(--accent);white-space:nowrap}
+
+/* article */
+.crumb{font-size:.88rem;color:var(--muted);padding:18px 0 0}
+.art-h{padding:6px 0 0}
+.art-h h1{font-family:var(--serif);font-size:clamp(2rem,6vw,2.7rem);line-height:1.25;margin:0;padding-bottom:6px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.art-sub{font-size:.85rem;color:var(--muted);margin:6px 0 0}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start;padding:16px 0 36px}
+.layout > main{min-width:0}
+.layout > aside{min-width:0;order:2}
+.lead{font-size:1.12rem;margin:0 0 16px}
+.lead b{font-weight:700}
+.toc{display:inline-block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 18px 12px;margin:0 0 8px;min-width:230px;max-width:100%}
+.toc h2{font-family:var(--sans);font-size:.95rem;margin:0 0 4px;border:0;padding:0}
+.toc ol{margin:0;padding-left:1.3em;line-height:1.9}
+.toc button{background:none;border:0;padding:0;font-size:1rem;color:var(--link);cursor:pointer;text-align:left}
+.toc button:hover{text-decoration:underline}
+main h2{font-family:var(--serif);font-size:1.55rem;line-height:1.3;margin:30px 0 10px;padding-bottom:4px;border-bottom:1px solid var(--line);scroll-margin-top:12px}
+main p{margin:0 0 12px}
+main ul.pts{margin:0 0 12px;padding-left:1.3em}
+main ul.pts li{margin:4px 0}
+main ul.pts li::marker{color:var(--accent)}
+.key{
+  display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);
+  border-radius:8px;padding:10px 14px;margin:14px 0;line-height:1.6
+}
+.key b{white-space:nowrap;color:var(--accent);font-size:.85rem;letter-spacing:.04em;padding-top:2px}
+.note{font-size:.93rem;color:var(--muted);background:var(--panel);border-radius:8px;padding:10px 14px;margin:12px 0}
+.more{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.more a{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.more a:hover{text-decoration:none;border-color:var(--accent)}
+
+/* infobox */
+.info{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden;font-size:.95rem;line-height:1.6}
+.info .t{font-family:var(--serif);font-weight:700;font-size:1.2rem;text-align:center;padding:10px 12px;background:var(--panel-2);border-bottom:1px solid var(--line)}
+.info .pic{background:var(--art-bg)}
+.info .pic svg{display:block;width:100%;height:auto}
+.info .cap{font-size:.8rem;color:var(--muted);text-align:center;padding:6px 10px 8px;border-bottom:1px solid var(--line)}
+.info dl{margin:0;display:grid;grid-template-columns:92px minmax(0,1fr)}
+.info dt,.info dd{margin:0;padding:8px 12px;border-bottom:1px solid var(--line)}
+.info dt{font-weight:700;color:var(--muted);font-size:.86rem;padding-top:10px;background:color-mix(in srgb,var(--panel-2) 55%,var(--panel))}
+.info dl > :nth-last-child(-n+2){border-bottom:0}
+.info .role dd,.info .role dt{background:color-mix(in srgb,var(--mark) 55%,var(--bg))}
+
+/* results */
+.results h1{font-family:var(--serif);font-size:1.7rem;margin:24px 0 4px}
+.results .count{color:var(--muted);margin:0 0 16px;font-size:.95rem}
+.res{list-style:none;margin:0 0 40px;padding:0;display:grid;gap:14px}
+.res a.r{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start;color:var(--fg);padding:10px;border:1px solid var(--line);border-radius:12px}
+.res a.r:hover{text-decoration:none;border-color:var(--accent)}
+.res .th{background:var(--art-bg);border-radius:8px;overflow:hidden;aspect-ratio:4/3}
+.res .th svg{display:block;width:100%;height:100%}
+.res h2{margin:0 0 2px;font-family:var(--serif);font-size:1.25rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.res p{margin:0;font-size:.95rem;color:var(--muted);line-height:1.6}
+.res .where{font-size:.78rem;font-weight:700;color:var(--accent);margin-right:6px}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:20px;margin:0 0 40px}
+.empty p{margin:0 0 8px}
+
+/* footer */
+.foot{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--muted);font-size:.85rem;display:flex;gap:14px;justify-content:space-between;flex-wrap:wrap;align-items:center;line-height:1.5}
+.tg{font-size:.85rem;border:1px solid var(--line);background:var(--bg);color:var(--muted);padding:6px 12px;border-radius:999px;cursor:pointer}
+.tg[aria-pressed="true"]{background:var(--mark);color:var(--fg);border-color:var(--accent)}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .layout > aside{order:-1;max-width:420px}
+}
+@media (max-width:480px){
+  body{font-size:16px}
+  .res a.r{grid-template-columns:76px minmax(0,1fr)}
+  .info dl{grid-template-columns:84px minmax(0,1fr)}
+  .top .search{max-width:none}
+}
+@media (prefers-reduced-motion:no-preference){
+  .card,.res a.r{transition:border-color .15s}
+}
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script>
+/* ---------- 그림 (SVG) ---------- */
+const SVG = (inner) => `<svg viewBox="0 0 200 150" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+const LEAF = "M0 0 C-14 -6 -16 -24 -6 -26 C-2 -27 0 -22 0 -20 C0 -22 2 -27 6 -26 C16 -24 14 -6 0 0Z";
+const clover = (x,y,s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#4f9d4e" stroke="#2f6b3f" stroke-width="1">
+  <path d="${LEAF}" transform="rotate(-60)"/><path d="${LEAF}" transform="rotate(60)"/><path d="${LEAF}" transform="rotate(180)"/></g>`;
+const ART = {
+  maple: SVG(`
+    <rect y="124" width="200" height="26" fill="#9cc58a"/>
+    <path d="M70 128 L74 84 L84 84 L88 128 Z" fill="#7a5638"/>
+    <path d="M79 90 L58 70 M79 96 L100 74" stroke="#7a5638" stroke-width="5" stroke-linecap="round"/>
+    <g fill="#d9482b"><circle cx="50" cy="62" r="22"/><circle cx="106" cy="60" r="22"/><circle cx="78" cy="38" r="26"/></g>
+    <g fill="#ee7a2e"><circle cx="66" cy="62" r="20"/><circle cx="90" cy="54" r="18"/><circle cx="42" cy="48" r="12"/></g>
+    <g fill="#f2b632"><circle cx="100" cy="44" r="9"/><circle cx="60" cy="40" r="8"/></g>
+    <path d="M162 126 L162 104" stroke="#7a5638" stroke-width="3" stroke-linecap="round"/>
+    <path d="M162 104 L168 84 L184 90 L176 74 L190 66 L172 64 L170 46 L162 58 L154 46 L152 64 L134 66 L148 74 L140 90 L156 84 Z" fill="#d9482b" stroke="#a52f18" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M162 104 L162 62 M162 96 L146 80 M162 96 L178 80" stroke="#a52f18" stroke-width="1" fill="none"/>`),
+  rabbit: SVG(`
+    <rect y="120" width="200" height="30" fill="#9cc58a"/>
+    <path d="M20 124 l3 -10 l3 10 M170 126 l3 -12 l3 12 M150 124 l2 -8 l3 8" stroke="#5f9a4e" stroke-width="2" fill="none"/>
+    <circle cx="150" cy="100" r="10" fill="#fbf8f2" stroke="#8b7d6b" stroke-width="2"/>
+    <ellipse cx="112" cy="98" rx="42" ry="28" fill="#e8e0d3" stroke="#8b7d6b" stroke-width="2"/>
+    <ellipse cx="122" cy="119" rx="22" ry="8" fill="#e8e0d3" stroke="#8b7d6b" stroke-width="2"/>
+    <ellipse cx="124" cy="96" rx="22" ry="16" fill="#d9cfbf" opacity=".7"/>
+    <ellipse cx="82" cy="118" rx="6" ry="9" fill="#e8e0d3" stroke="#8b7d6b" stroke-width="2"/>
+    <ellipse cx="60" cy="42" rx="7" ry="23" transform="rotate(-8 60 42)" fill="#e8e0d3" stroke="#8b7d6b" stroke-width="2"/>
+    <ellipse cx="60" cy="44" rx="3.5" ry="16" transform="rotate(-8 60 42)" fill="#f0b4b4"/>
+    <ellipse cx="80" cy="44" rx="7" ry="22" transform="rotate(12 80 44)" fill="#e8e0d3" stroke="#8b7d6b" stroke-width="2"/>
+    <ellipse cx="80" cy="46" rx="3.5" ry="15" transform="rotate(12 80 44)" fill="#f0b4b4"/>
+    <circle cx="70" cy="84" r="21" fill="#e8e0d3" stroke="#8b7d6b" stroke-width="2"/>
+    <circle cx="61" cy="80" r="3" fill="#2d2a26"/><circle cx="60" cy="79" r="1" fill="#fff"/>
+    <ellipse cx="50" cy="88" rx="3.2" ry="2.5" fill="#d98a8a"/>
+    <path d="M50 91 q4 5 9 1" stroke="#8b7d6b" stroke-width="1.5" fill="none"/>`),
+  mold: SVG(`
+    <path d="M26 62 C20 38 46 32 60 34 C74 26 98 32 100 52 C106 64 96 72 92 76 L92 126 L32 126 L32 76 C28 72 26 66 26 62 Z" fill="#e8c58a" stroke="#b4864a" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="#6aa889" opacity=".95"><circle cx="48" cy="58" r="8"/><circle cx="68" cy="50" r="6"/><circle cx="78" cy="70" r="9"/><circle cx="56" cy="88" r="7"/><circle cx="46" cy="72" r="4"/><circle cx="72" cy="94" r="5"/></g>
+    <g fill="#3f8a6c"><circle cx="48" cy="58" r="3"/><circle cx="78" cy="70" r="4"/><circle cx="56" cy="88" r="2.5"/></g>
+    <circle cx="140" cy="68" r="40" fill="#f7fbf3" stroke="#6a8f5a" stroke-width="4"/>
+    <path d="M168 98 L188 128" stroke="#8a6a3f" stroke-width="8" stroke-linecap="round"/>
+    <g stroke="#3f8a6c" stroke-width="2.5" fill="none" stroke-linecap="round">
+      <path d="M112 88 Q124 66 142 74 Q156 80 166 56"/><path d="M130 70 Q128 52 140 44"/><path d="M142 74 Q150 92 164 90"/><path d="M122 78 Q116 66 120 56"/></g>
+    <g fill="#2f6f58"><circle cx="140" cy="44" r="4"/><circle cx="166" cy="56" r="4"/><circle cx="164" cy="90" r="3.5"/><circle cx="120" cy="56" r="3.5"/><circle cx="150" cy="58" r="2.2"/><circle cx="128" cy="86" r="2.2"/></g>`),
+  clover: SVG(`
+    <rect y="124" width="200" height="26" fill="#9cc58a"/>
+    <path d="M100 74 Q96 104 100 128" stroke="#3f8a3f" stroke-width="3" fill="none"/>
+    ${clover(100,72,1.5)}
+    <path d="M100 66 l-6 -10 M100 66 l6 -10" stroke="#fff" stroke-width="0"/>
+    <path d="M42 128 Q44 112 50 104" stroke="#3f8a3f" stroke-width="2.5" fill="none"/>
+    ${clover(50,100,.85)}
+    <path d="M152 128 Q150 100 152 78" stroke="#3f8a3f" stroke-width="3" fill="none"/>
+    <g fill="#fbfbf6" stroke="#cfd3c2" stroke-width="1">
+      <circle cx="152" cy="62" r="6"/><circle cx="143" cy="66" r="6"/><circle cx="161" cy="66" r="6"/><circle cx="147" cy="55" r="6"/><circle cx="158" cy="55" r="6"/><circle cx="152" cy="70" r="6"/><circle cx="152" cy="49" r="5"/></g>
+    <path d="M168 128 Q170 116 176 110" stroke="#3f8a3f" stroke-width="2.5" fill="none"/>
+    ${clover(176,106,.7)}`),
+  raccoon: SVG(`
+    <rect y="124" width="200" height="26" fill="#b9a98a"/>
+    <path d="M10 126 h180" stroke="#a09070" stroke-width="2"/>
+    <ellipse cx="150" cy="112" rx="26" ry="13" transform="rotate(-18 150 112)" fill="#8c7a63" stroke="#4a3f33" stroke-width="2"/>
+    <path d="M136 114 q6 -10 12 -4 M146 120 q6 -10 12 -4" stroke="#4a3f33" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="100" cy="112" rx="42" ry="26" fill="#9c8a74" stroke="#4a3f33" stroke-width="2"/>
+    <ellipse cx="82" cy="134" rx="9" ry="7" fill="#4a3f33"/><ellipse cx="118" cy="134" rx="9" ry="7" fill="#4a3f33"/>
+    <circle cx="72" cy="48" r="10" fill="#4a3f33"/><circle cx="128" cy="48" r="10" fill="#4a3f33"/>
+    <ellipse cx="100" cy="72" rx="38" ry="28" fill="#b6a58e" stroke="#4a3f33" stroke-width="2"/>
+    <ellipse cx="78" cy="88" rx="16" ry="11" fill="#eee5d4"/><ellipse cx="122" cy="88" rx="16" ry="11" fill="#eee5d4"/>
+    <ellipse cx="85" cy="68" rx="12" ry="8" transform="rotate(-20 85 68)" fill="#3a3129"/>
+    <ellipse cx="115" cy="68" rx="12" ry="8" transform="rotate(20 115 68)" fill="#3a3129"/>
+    <circle cx="86" cy="68" r="3.4" fill="#fff"/><circle cx="114" cy="68" r="3.4" fill="#fff"/>
+    <circle cx="86.6" cy="68.4" r="1.7" fill="#111"/><circle cx="113.4" cy="68.4" r="1.7" fill="#111"/>
+    <ellipse cx="100" cy="82" rx="6" ry="4.5" fill="#2d261f"/>
+    <path d="M100 86 v4 M94 92 q6 4 12 0" stroke="#2d261f" stroke-width="1.8" fill="none" stroke-linecap="round"/>`),
+  bacteria: SVG(`
+    <circle cx="100" cy="75" r="66" fill="#e3f0ea" stroke="#5c7f73" stroke-width="5"/>
+    <circle cx="100" cy="75" r="66" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="2 8"/>
+    <g fill="#b86a9d" stroke="#7d3f6a" stroke-width="1.5">
+      <rect x="56" y="48" width="34" height="13" rx="6.5" transform="rotate(-25 73 54)"/>
+      <rect x="112" y="92" width="36" height="13" rx="6.5" transform="rotate(15 130 98)"/>
+      <rect x="70" y="100" width="30" height="12" rx="6" transform="rotate(50 85 106)"/>
+      <rect x="116" y="42" width="30" height="12" rx="6" transform="rotate(-60 131 48)"/></g>
+    <g fill="#d99ac3" stroke="#7d3f6a" stroke-width="1.5">
+      <circle cx="102" cy="68" r="8"/><circle cx="116" cy="70" r="8"/><circle cx="88" cy="82" r="8"/><circle cx="60" cy="84" r="7"/><circle cx="148" cy="66" r="6"/></g>
+    <path d="M118 112 q6 -8 12 0 t12 0 t12 0" stroke="#7d3f6a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M52 62 q-8 4 -14 -2 M146 108 q8 4 14 -2" stroke="#7d3f6a" stroke-width="1.5" fill="none" stroke-linecap="round"/>`)
+};
+
+/* ---------- 자료 ---------- */
+/* [[이름]]은 다른 생물 문서로 가는 링크가 됩니다. */
+const GROUPS = {
+  plant:{label:"식물",cls:"g-plant"}, animal:{label:"동물",cls:"g-animal"},
+  fungi:{label:"균류",cls:"g-fungi"}, bact:{label:"세균",cls:"g-bact"}
+};
+const ORGS = [
+  { id:"maple", name:"단풍나무", group:"plant", role:"생산자",
+    cap:"가을에 붉게 물드는 단풍나무와 잎 한 장",
+    keys:["단풍","나무","잎","가을","식물","광합성","햇빛","maple","산","숲"],
+    lead:"<b>단풍나무</b>는 산과 숲에서 자라는 나무예요. 가을이 되면 잎이 붉은색이나 노란색으로 물들어서 '단풍나무'라는 이름이 붙었어요.",
+    size:"키 약 10m",
+    infoGet:"햇빛, 물, 공기로 스스로 양분을 만들어요.",
+    infoFood:"다른 생물을 먹지 않아요.",
+    infoHome:"산, 숲, 계곡, 공원",
+    shape:[
+      "키가 큰 나무예요. 다 자라면 높이가 10m쯤 되기도 해요.",
+      "잎은 <b>손바닥처럼 여러 갈래로 갈라져 있어요.</b> 보통 5~7갈래예요.",
+      "봄과 여름에는 잎이 초록색이고, <b>가을에는 붉은색이나 노란색</b>으로 변해요. 겨울이 되면 잎이 떨어져요.",
+      "열매에는 <b>날개</b>가 두 개 달려 있어요. 바람이 불면 프로펠러처럼 빙글빙글 돌면서 멀리 날아가요.",
+      "줄기와 가지는 갈색이고, 뿌리는 땅속으로 뻗어서 물을 빨아들여요."
+    ],
+    get:"<p>단풍나무는 <b>스스로 양분을 만들어요.</b> 뿌리로 빨아들인 <b>물</b>과 공기 중의 <b>이산화 탄소</b>를 잎으로 모아요. 여기에 <b>햇빛</b>을 받으면 잎에서 양분이 만들어져요. 이것을 <b>광합성</b>이라고 해요.</p><p>그래서 단풍나무가 잘 자라려면 햇빛이 필요해요.</p>",
+    getKey:"스스로 양분을 만든다",
+    food:"<p>단풍나무는 입이 없고 <b>다른 생물을 먹지 않아요.</b> 먹이 대신 햇빛, 물, 공기가 있으면 살 수 있어요.</p>",
+    home:"<p>산과 숲에서 흔히 볼 수 있고, 물이 흐르는 계곡 근처에서도 잘 자라요. 공원이나 길가에도 많이 심어요.</p><p>햇빛이 잘 들고 땅에 물기가 있는 곳을 좋아해요.</p>",
+    more:"<p>단풍나무의 잎과 가지는 곤충과 새가 쉬거나 집을 짓는 곳이 되어 줘요. 가을에 떨어진 잎은 땅 위에 쌓였다가 [[곰팡이]]와 [[세균]]에게 분해돼요.</p>",
+    see:["clover","mold"] },
+
+  { id:"rabbit", name:"토끼", group:"animal", role:"소비자",
+    cap:"귀가 길고 뒷다리가 긴 토끼",
+    keys:["동물","풀","초식","귀","깡충","산토끼","멧토끼","rabbit","풀밭","숲"],
+    lead:"<b>토끼</b>는 풀밭과 숲 가까이에서 사는 동물이에요. 귀가 길고, 뒷다리로 깡충깡충 뛰어다녀요.",
+    size:"몸길이 약 40~50cm",
+    infoGet:"풀과 같은 식물을 먹어서 얻어요.",
+    infoFood:"풀, 나뭇잎, 새싹, 채소",
+    infoHome:"풀밭, 숲 가장자리",
+    shape:[
+      "<b>귀가 길고</b> 쫑긋 서 있어요. 작은 소리도 잘 들어요.",
+      "온몸이 <b>부드러운 털</b>로 덮여 있고, 꼬리는 짧고 동그래요.",
+      "<b>앞다리는 짧고 뒷다리는 길어서</b> 깡충깡충 빠르게 뛸 수 있어요.",
+      "눈이 얼굴 양옆에 있어서 넓은 범위를 볼 수 있어요. 적이 다가오는 것을 빨리 알아차려요.",
+      "<b>앞니가 크고</b> 평생 자라요. 단단한 풀과 줄기를 갉아 먹으면서 닳아요."
+    ],
+    get:"<p>토끼는 스스로 양분을 만들 수 없어요. 대신 <b>식물을 먹어서</b> 양분을 얻어요. 풀을 먹으면 풀이 가진 양분이 토끼의 몸으로 들어와요.</p>",
+    getKey:"다른 생물(식물)을 먹어서 양분을 얻는다",
+    food:"<p>토끼는 주로 <b>풀과 나뭇잎</b>을 먹어요. [[토끼풀]]처럼 부드러운 풀을 좋아하고, 어린 새싹과 채소도 먹어요. 겨울에 풀이 없으면 나무껍질을 갉아 먹기도 해요.</p><p>토끼는 고기를 먹지 않아요.</p>",
+    home:"<p>풀이 많은 <b>풀밭</b>, 숲의 가장자리, 덤불 속에서 살아요. 풀이 높게 자란 곳은 몸을 숨기기에 좋아요.</p><p>이른 아침과 해 질 무렵에 먹이를 찾으러 나오는 일이 많아요.</p>",
+    more:"<p>토끼는 여우나 매 같은 동물에게 잡아먹히기도 해요. 그래서 위험하면 재빨리 도망치거나 풀숲에 숨어요.</p>",
+    see:["clover","raccoon"] },
+
+  { id:"mold", name:"곰팡이", group:"fungi", role:"분해자",
+    cap:"빵 위에 핀 곰팡이와 확대한 실 모양의 몸",
+    keys:["곰팡이","균류","균사","포자","버섯","빵","썩은","분해","mold","습한","푸른곰팡이"],
+    lead:"<b>곰팡이</b>는 식물도 동물도 아닌 <b>균류</b>라는 무리의 생물이에요. 축축한 곳이나 오래된 음식 위에서 솜털이나 가루처럼 퍼져 있는 모습을 볼 수 있어요.",
+    size:"한 가닥은 눈에 거의 안 보여요",
+    infoGet:"죽은 생물을 분해해서 얻어요.",
+    infoFood:"죽은 나뭇잎, 썩은 과일, 상한 빵",
+    infoHome:"축축하고 따뜻한 곳, 낙엽 아래",
+    shape:[
+      "몸이 <b>아주 가는 실</b>(균사)로 이루어져 있어요. 실이 많이 모이면 솜털이나 가루처럼 보여요.",
+      "색은 흰색, 푸른색, 초록색, 검은색 등 다양해요.",
+      "<b>잎, 줄기, 뿌리가 없고</b> 초록색 몸이 아니라서 햇빛으로 양분을 만들지 못해요.",
+      "<b>포자</b>라는 아주 작은 알갱이를 공기 중으로 날려서 퍼져요.",
+      "버섯도 곰팡이와 같은 균류예요. 버섯은 실 모양의 몸이 땅속에서 자라다가 땅 위로 솟아난 부분이에요."
+    ],
+    get:"<p>곰팡이는 스스로 양분을 만들지 못하고, 동물처럼 먹이를 삼키지도 않아요. <b>죽은 생물이나 먹다 남은 음식 위에서 자라면서</b>, 그것을 <b>썩게 하고(분해하고)</b> 녹아 나온 양분을 몸의 실로 빨아들여요.</p>",
+    getKey:"죽은 생물을 분해해서 양분을 얻는다",
+    food:"<p>곰팡이는 <b>죽은 생물</b>에서 양분을 얻어요. 떨어진 나뭇잎, 쓰러진 나무, 죽은 동물, 오래된 빵과 과일이 곰팡이의 '먹이'예요.</p>",
+    home:"<p><b>축축하고 따뜻하고 어두운 곳</b>을 좋아해요. 숲속에서는 낙엽이 쌓인 땅 위와 쓰러진 나무에서 살아요. 우리 주변에서는 오래 둔 음식, 욕실 벽, 신발장 안에서도 자라요.</p>",
+    more:"<p>곰팡이가 낙엽이나 죽은 생물을 분해하면 양분이 흙으로 돌아가고, 식물은 그 흙에서 다시 자라요.</p><p>곰팡이가 핀 음식은 먹으면 몸에 해로울 수 있으니 먹지 않아요.</p>",
+    see:["bacteria","maple"] },
+
+  { id:"clover", name:"토끼풀", group:"plant", role:"생산자",
+    cap:"세 잎이 모여 있는 토끼풀과 둥근 흰 꽃",
+    keys:["클로버","풀","잎","세잎","네잎","흰꽃","식물","잔디","clover","광합성","들판"],
+    lead:"<b>토끼풀</b>은 들판과 잔디밭에서 흔히 볼 수 있는 작은 풀이에요. 잎이 보통 세 장씩 모여 나고, 클로버라고도 불러요.",
+    size:"키 약 10~30cm",
+    infoGet:"햇빛, 물, 공기로 스스로 양분을 만들어요.",
+    infoFood:"다른 생물을 먹지 않아요.",
+    infoHome:"잔디밭, 들판, 길가",
+    shape:[
+      "잎은 동그란 <b>작은 잎 세 장</b>이 한 묶음이에요. 아주 드물게 네 장이 달린 것도 있어서 '네잎클로버'라고 불러요.",
+      "잎에는 하얀 <b>V 모양 무늬</b>가 있는 경우가 많아요.",
+      "봄부터 여름에 <b>동그란 공 모양의 흰 꽃</b>이 피어요. 작은 꽃이 여러 개 모여서 공처럼 보여요.",
+      "줄기가 <b>땅 위를 기면서</b> 옆으로 뻗고, 줄기 마디에서 뿌리를 내려요.",
+      "키가 작아서 10~30cm 정도밖에 자라지 않아요."
+    ],
+    get:"<p>토끼풀은 <b>스스로 양분을 만들어요.</b> 잎에서 <b>햇빛</b>을 받고, 뿌리로 <b>물</b>을 빨아들이고, 공기 중의 <b>이산화 탄소</b>를 이용해서 양분을 만들어요. [[단풍나무]]와 같은 방법이에요.</p>",
+    getKey:"스스로 양분을 만든다",
+    food:"<p>토끼풀은 <b>다른 생물을 먹지 않아요.</b> 하지만 토끼풀을 먹는 동물은 많아요. [[토끼]]가 토끼풀을 잘 먹는다고 해서 '토끼풀'이라는 이름이 붙었어요.</p>",
+    home:"<p>햇빛이 잘 드는 <b>잔디밭, 들판, 길가, 풀밭</b>에서 잘 자라요. 땅을 덮듯이 퍼져서 한곳에 많이 모여 자라는 일이 많아요.</p>",
+    more:"<p>토끼풀 꽃에는 꿀이 있어서 꿀벌이 자주 찾아와요.</p>",
+    see:["rabbit","maple"] },
+
+  { id:"raccoon", name:"너구리", group:"animal", role:"소비자",
+    cap:"눈 주위가 검은 너구리",
+    keys:["동물","너굴","너굴이","잡식","야행성","굴","열매","곤충","raccoon","숲","하천"],
+    lead:"<b>너구리</b>는 숲과 하천 근처에 사는 동물이에요. 눈 주위의 검은 무늬가 안경을 쓴 것처럼 보여요. 밤에 주로 돌아다녀요.",
+    size:"몸길이 약 50~70cm",
+    infoGet:"식물도 먹고 동물도 먹어서 얻어요.",
+    infoFood:"열매, 곤충, 지렁이, 개구리, 물고기",
+    infoHome:"산기슭, 숲, 하천 근처",
+    shape:[
+      "눈 주위에 <b>검은 무늬</b>가 있고, 뺨은 연한 색이에요.",
+      "털이 길고 복슬복슬해서 몸이 통통해 보여요. 털 색은 회갈색이에요.",
+      "<b>다리가 짧고</b> 꼬리는 굵고 짧아요.",
+      "귀는 작고 동그래요.",
+      "추운 겨울에는 먹이가 적어서 굴속에서 오랫동안 잠을 자며 지내요."
+    ],
+    get:"<p>너구리는 스스로 양분을 만들 수 없어서 <b>다른 생물을 먹어서</b> 양분을 얻어요. 식물도 먹고 동물도 먹기 때문에 먹을 수 있는 것이 아주 다양해요.</p>",
+    getKey:"다른 생물(식물, 동물)을 먹어서 양분을 얻는다",
+    food:"<p>너구리는 <b>식물과 동물을 모두</b> 먹어요.</p><ul class=\"pts\"><li><b>식물:</b> 열매, 도토리, 곡식</li><li><b>동물:</b> 곤충, 지렁이, 개구리, 물고기, 쥐, 새알</li></ul><p>먹이를 찾아 밤에 돌아다니다가 눈에 띄는 것을 먹어요.</p>",
+    home:"<p><b>산기슭, 숲, 하천 근처의 풀숲</b>에서 살아요. 바위틈이나 땅굴에서 쉬고, 다른 동물이 파 놓은 굴을 쓰기도 해요. 낮에는 굴에서 쉬다가 밤에 나와서 먹이를 찾아요.</p>",
+    more:"<p>이 백과의 '너굴이'는 숲에 사는 너구리 친구예요. 너굴이의 숲에서는 위에 소개한 생물들이 서로 영향을 주고받으며 살아요.</p>",
+    see:["rabbit","clover"] },
+
+  { id:"bacteria", name:"세균", group:"bact", role:"분해자",
+    cap:"현미경으로 본 세균의 여러 모양",
+    keys:["박테리아","균","현미경","분해","흙","bacteria","아주작은","미생물","썩은","세포"],
+    lead:"<b>세균</b>은 현미경으로 봐야 보일 만큼 아주 작은 생물이에요. 몸이 한 개의 작은 세포로 되어 있고, 흙, 물, 공기 등 거의 모든 곳에서 살아요.",
+    size:"1mm의 천분의 1쯤",
+    infoGet:"죽은 생물을 분해해서 얻어요.",
+    infoFood:"죽은 나뭇잎, 죽은 동물, 동물의 똥",
+    infoHome:"흙 속, 물, 낙엽 아래",
+    shape:[
+      "너무 작아서 <b>눈으로는 볼 수 없고</b> 현미경으로 봐야 해요.",
+      "몸이 <b>세포 한 개</b>로 되어 있어요.",
+      "모양은 공 모양, 막대 모양, 꽈배기처럼 꼬인 모양 등 여러 가지예요.",
+      "몸에 가는 털이 있어서 그것을 흔들며 움직이는 세균도 있어요.",
+      "몸이 둘로 나뉘면서 짧은 시간에 아주 많이 늘어나요."
+    ],
+    get:"<p>숲의 흙 속에 사는 세균은 <b>죽은 나뭇잎, 죽은 동물, 동물의 똥</b> 같은 것을 <b>분해해서</b> 양분을 얻어요. 곰팡이처럼 죽은 생물에서 양분을 얻는 방식이에요.</p>",
+    getKey:"죽은 생물을 분해해서 양분을 얻는다",
+    note:"세균은 종류가 아주 많아요. 스스로 양분을 만드는 세균도 있고, 병을 일으키는 세균도 있어요. 여기서는 숲의 흙 속에서 죽은 생물을 분해하는 세균을 소개했어요.",
+    food:"<p>숲의 흙 속에 사는 세균은 <b>죽은 생물</b>에서 양분을 얻어요. 낙엽, 죽은 동물, 동물의 똥이 세균의 '먹이'예요. 입이 없어서 몸 겉으로 양분을 빨아들여요.</p>",
+    home:"<p>세균은 <b>흙 속, 물속, 공기 중</b>, 동물과 식물의 몸에서도 살아요. 숲에서는 낙엽이 쌓인 <b>흙 속</b>에 아주 많아요. 따뜻하고 축축한 곳에서 빨리 늘어나요.</p>",
+    more:"<p>세균이 죽은 생물을 분해하면 양분이 흙으로 돌아가요. 그 흙에서 [[토끼풀]]이나 [[단풍나무]] 같은 식물이 자라요.</p><p>모든 세균이 나쁜 것은 아니에요. 우리 몸속에서 도움을 주는 세균도 있어요. 다만 손을 자주 씻어서 병을 일으키는 세균을 조심해야 해요.</p>",
+    see:["mold","maple"] }
+];
+const BY_ID = Object.fromEntries(ORGS.map(o=>[o.id,o]));
+const ID_BY_NAME = Object.fromEntries(ORGS.map(o=>[o.name,o.id]));
+const SECTIONS = [
+  ["shape","생김새"], ["get","양분을 얻는 방법"], ["food","먹이"], ["home","사는 곳(서식지)"], ["more","더 알아보기"]
+];
+
+/* ---------- 도우미 ---------- */
+const $ = (s,r=document)=>r.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const link = t => t.replace(/\[\[(.+?)\]\]/g,(m,n)=>ID_BY_NAME[n]?`<a href="#${ID_BY_NAME[n]}" data-seen="${ID_BY_NAME[n]}">${n}</a>`:n);
+const plain = t => t.replace(/\[\[(.+?)\]\]/g,"$1").replace(/<\/(p|li|ul)>/g," ").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
+const norm = s => String(s).normalize("NFC").toLowerCase().replace(/\s+/g,"");
+let teacher=false, visited=new Set();
+try{ teacher = localStorage.getItem("forestwiki-teacher")==="1"; visited = new Set(JSON.parse(localStorage.getItem("forestwiki-visited")||"[]")); }catch(e){}
+const saveVisited=()=>{ try{localStorage.setItem("forestwiki-visited",JSON.stringify([...visited]))}catch(e){} };
+
+/* 검색용 본문 */
+ORGS.forEach(o=>{
+  o.parts = [
+    ["생김새", o.shape.map(plain).join(" ")],
+    ["양분을 얻는 방법", plain(o.get)+" "+(o.getKey||"")],
+    ["먹이", plain(o.food)],
+    ["사는 곳", plain(o.home)],
+    ["더 알아보기", plain(o.more)]
+  ];
+});
+function search(q){
+  const n = norm(q); if(!n) return [];
+  const out=[];
+  ORGS.forEach(o=>{
+    let score=0, hit=null;
+    const nm=norm(o.name);
+    if(nm===n) score=100; else if(nm.startsWith(n)) score=80; else if(nm.includes(n)) score=60;
+    else if(n.includes(nm)) score=55;
+    if(!score && o.keys.some(k=>norm(k)===n)) score=45;
+    if(!score && o.keys.some(k=>norm(k).includes(n)||n.includes(norm(k)) && norm(k).length>1)) score=30;
+    if(norm(plain(o.lead)).includes(n)) score=Math.max(score,25);
+    for(const [label,text] of o.parts){
+      const i=text.toLowerCase().indexOf(q.trim().toLowerCase());
+      if(i>=0){ hit={label,text,i}; score=Math.max(score,10); break; }
+    }
+    if(score) out.push({o,score,hit});
+  });
+  return out.sort((a,b)=>b.score-a.score||a.o.name.localeCompare(b.o.name,"ko"));
+}
+function snippet(r,q){
+  const qq=q.trim();
+  if(r.hit){
+    const {text,i}=r.hit; const s=Math.max(0,i-26), e=Math.min(text.length,i+qq.length+46);
+    const pre=esc((s>0?"…":"")+text.slice(s,i)), mid=esc(text.slice(i,i+qq.length)), post=esc(text.slice(i+qq.length,e)+(e<text.length?"…":""));
+    return `<span class="where">${esc(r.hit.label)}</span>${pre}<mark>${mid}</mark>${post}`;
+  }
+  return esc(plain(r.o.lead));
+}
+
+/* ---------- 화면 ---------- */
+const brandMark = `<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="var(--accent)"/><path d="M17 27 V15 M17 21 C10 21 8 15 8 10 C14 10 17 13 17 19 M17 17 C17 11 20 8 26 8 C26 14 24 18 17 18" stroke="var(--accent-fg)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const groupChip = o=>`<span class="chip ${GROUPS[o.group].cls}">${GROUPS[o.group].label}</span>`;
+const app = $("#app");
+
+function makeSearch(idSuffix,big,initial=""){
+  const wrap=document.createElement("div"); wrap.className="search"+(big?" big":"");
+  wrap.innerHTML=`<form role="search" autocomplete="off"><label for="q-${idSuffix}" class="sr" style="position:absolute;left:-9999px">생물 검색</label>
+    <input id="q-${idSuffix}" type="search" placeholder="생물 이름이나 낱말을 검색해 보세요" role="combobox" aria-expanded="false" aria-controls="sg-${idSuffix}" aria-autocomplete="list" value="${esc(initial)}">
+    <button class="go" type="submit">검색</button></form><ul class="sugg" id="sg-${idSuffix}" role="listbox" hidden></ul>`;
+  const form=$("form",wrap), input=$("input",wrap), list=$(".sugg",wrap);
+  let items=[], active=-1;
+  const close=()=>{list.hidden=true;input.setAttribute("aria-expanded","false");active=-1};
+  const paint=()=>{[...list.children].forEach((li,i)=>$("button",li).setAttribute("aria-selected",String(i===active)))};
+  input.addEventListener("input",()=>{
+    const q=input.value; items=search(q).filter(r=>r.score>=25).slice(0,5);
+    if(!q.trim()||!items.length){close();return}
+    list.innerHTML=items.map((r,i)=>`<li role="presentation"><button type="button" role="option" data-id="${r.o.id}" aria-selected="false"><span class="thumb">${ART[r.o.id]}</span><span>${esc(r.o.name)}</span><span class="sub">${GROUPS[r.o.group].label}</span></button></li>`).join("");
+    list.hidden=false; input.setAttribute("aria-expanded","true"); active=-1;
+  });
+  input.addEventListener("keydown",e=>{
+    if(list.hidden) return;
+    if(e.key==="ArrowDown"){e.preventDefault();active=(active+1)%items.length;paint()}
+    else if(e.key==="ArrowUp"){e.preventDefault();active=(active-1+items.length)%items.length;paint()}
+    else if(e.key==="Escape"){close()}
+    else if(e.key==="Enter"&&active>=0){e.preventDefault();go(items[active].o.id)}
+  });
+  list.addEventListener("mousedown",e=>{const b=e.target.closest("button");if(b){e.preventDefault();go(b.dataset.id)}});
+  input.addEventListener("blur",()=>setTimeout(close,120));
+  form.addEventListener("submit",e=>{
+    e.preventDefault(); const q=input.value.trim(); if(!q) return; close();
+    const rs=search(q);
+    if(rs.length&&norm(rs[0].o.name)===norm(q)) return go(rs[0].o.id);
+    lastQuery=q; if(location.hash==="#search") render(); else location.hash="search";
+  });
+  function go(id){close();location.hash=id}
+  return wrap;
+}
+
+let lastQuery="";
+const topbar=(q="")=>{
+  const t=document.createElement("header"); t.className="top";
+  t.innerHTML=`<a class="brand" href="#home">${brandMark}<span>너굴이 숲 생물 백과<small>숲에 사는 생물을 찾아보는 백과사전</small></span></a>`;
+  t.appendChild(makeSearch("top",false,q)); return t;
+};
+const footer=()=>{
+  const f=document.createElement("footer"); f.className="foot";
+  f.innerHTML=`<span>4학년 과학 '생물과 환경' 수업을 위해 만든 생물 백과예요.</span>
+  <button class="tg" id="teacher-toggle" type="button" aria-pressed="${teacher}">교사용 보기: ${teacher?"켜짐":"꺼짐"}</button>`;
+  $("#teacher-toggle",f).addEventListener("click",()=>{
+    teacher=!teacher; try{localStorage.setItem("forestwiki-teacher",teacher?"1":"0")}catch(e){} render(true);
+  });
+  return f;
+};
+
+function cardHTML(o){
+  const seen=visited.has(o.id);
+  return `<li><a class="card" href="#${o.id}"><div class="pic">${ART[o.id]}</div><div class="body">
+    <h3><span>${o.name}</span>${seen?'<span class="tick">✓ 조사함</span>':""}</h3>
+    <div>${groupChip(o)}</div><p>${esc(plain(o.lead))}</p></div></a></li>`;
+}
+function renderHome(){
+  const sorted=[...ORGS].sort((a,b)=>a.name.localeCompare(b.name,"ko"));
+  const main=document.createElement("div");
+  main.innerHTML=`<section class="hero"><h1>너굴이 숲<br>생물 백과</h1>
+    <p>너굴이의 숲에서 생물 자료가 모두 사라졌어요. 생물 이름을 검색해서 알아낸 내용을 학습지에 정리해 주세요.</p></section>`;
+  const hero=$(".hero",main);
+  hero.appendChild(makeSearch("home",true));
+  hero.insertAdjacentHTML("beforeend",`<p class="try">바로 가기: ${sorted.map(o=>`<a href="#${o.id}">${o.name}</a>`).join("")} · '풀', '열매'처럼 낱말로도 찾을 수 있어요.</p>`);
+  main.insertAdjacentHTML("beforeend",`<ul class="find" aria-label="조사할 내용">
+    <li><b>찾아볼 것 ①</b><span>생김새</span></li><li><b>찾아볼 것 ②</b><span>양분을 얻는 방법</span></li>
+    <li><b>찾아볼 것 ③</b><span>먹는 먹이</span></li><li><b>찾아볼 것 ④</b><span>사는 곳(서식지)</span></li></ul>
+    <div class="sect-h"><h2>숲의 생물 ${ORGS.length}종</h2><span class="prog">${[...visited].filter(id=>BY_ID[id]).length} / ${ORGS.length} 조사함 · 가나다순</span></div>
+    <ul class="cards">${sorted.map(cardHTML).join("")}</ul>`);
+  return main;
+}
+
+function renderArticle(o){
+  const root=document.createElement("div");
+  const others=ORGS.filter(x=>x.id!==o.id);
+  const infoRows=[
+    ["무리",groupChip(o)],["크기",esc(o.size)],["양분을 얻는 방법",esc(o.infoGet)],["먹이",esc(o.infoFood)],["사는 곳",esc(o.infoHome)]
+  ];
+  const body=SECTIONS.map(([k,label])=>{
+    let html="";
+    if(k==="shape") html=`<ul class="pts">${o.shape.map(s=>`<li>${link(s)}</li>`).join("")}</ul>`;
+    else html=link(o[k]);
+    if(k==="get") html+=`<div class="key"><b>한 줄 정리</b><span>${esc(o.getKey)}</span></div>`+(o.note?`<p class="note">${esc(o.note)}</p>`:"");
+    if(k==="more") html+=`<ul class="more" aria-label="다른 생물 문서">${others.map(x=>`<li><a href="#${x.id}" data-seen="${x.id}">${x.name} ${groupChip(x)}</a></li>`).join("")}</ul>`;
+    return `<h2 id="sec-${k}">${label}</h2>${html}`;
+  }).join("");
+  root.innerHTML=`<div class="crumb"><a href="#home">백과 첫 화면</a> › ${GROUPS[o.group].label}</div>
+  <div class="art-h"><h1>${o.name}</h1><p class="art-sub">너굴이 숲 생물 백과에서</p></div>
+  <div class="layout"><main>
+    <p class="lead">${link(o.lead)}</p>
+    <nav class="toc" aria-label="목차"><h2>목차</h2><ol>${SECTIONS.map(([k,l])=>`<li><button type="button" data-go="sec-${k}">${l}</button></li>`).join("")}</ol></nav>
+    ${body}</main>
+  <aside aria-label="${o.name} 한눈에 보기"><div class="info"><div class="t">${o.name}</div>
+    <div class="pic">${ART[o.id]}</div><div class="cap">${esc(o.cap)}</div>
+    <dl>${infoRows.map(([t,v])=>`<dt>${t}</dt><dd>${v}</dd>`).join("")}${teacher?`<dt class="role">생물의 역할</dt><dd class="role"><b>${o.role}</b> (교사용)</dd>`:""}</dl></div></aside></div>`;
+  root.addEventListener("click",e=>{
+    const b=e.target.closest("[data-go]"); if(b){ const t=document.getElementById(b.dataset.go); if(t) t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}) }
+  });
+  $$(".more a,.lead a,main a[data-seen]",root);
+  return root;
+}
+function $$(s,r){ [...r.querySelectorAll(s)].forEach(a=>{const id=a.dataset.seen; if(id&&visited.has(id)) a.classList.add("seen")}); }
+
+function renderResults(){
+  const q=lastQuery, rs=search(q), root=document.createElement("div");
+  root.className="results";
+  root.innerHTML=`<h1>'${esc(q)}' 검색 결과</h1><p class="count">${rs.length?`${rs.length}개의 문서를 찾았어요.`:""}</p>`+
+   (rs.length?`<ul class="res">${rs.map(r=>`<li><a class="r" href="#${r.o.id}"><div class="th">${ART[r.o.id]}</div><div><h2>${r.o.name} ${groupChip(r.o)}</h2><p>${snippet(r,q)}</p></div></a></li>`).join("")}</ul>`
+   :`<div class="empty"><p><b>'${esc(q)}'에 대한 문서를 찾지 못했어요.</b></p><p>이름을 다시 확인하거나, '풀', '열매', '흙'처럼 짧은 낱말로 찾아 보세요.</p><p>숲의 생물: ${[...ORGS].sort((a,b)=>a.name.localeCompare(b.name,"ko")).map(o=>`<a href="#${o.id}">${o.name}</a>`).join(" · ")}</p></div>`);
+  return root;
+}
+
+function render(keepScroll){
+  const h=location.hash.replace(/^#/,"");
+  const y=scrollY;
+  app.innerHTML="";
+  const isHome=!h||h==="home"||(!BY_ID[h]&&h!=="search");
+  if(h==="search"&&!lastQuery){ location.hash="home"; return; }
+  if(isHome){
+    const t=document.createElement("header"); t.className="top";
+    t.innerHTML=`<a class="brand" href="#home">${brandMark}<span>너굴이 숲 생물 백과<small>숲에 사는 생물을 찾아보는 백과사전</small></span></a>`;
+    app.appendChild(t); app.appendChild(renderHome());
+  } else if(h==="search"){
+    app.appendChild(topbar(lastQuery)); app.appendChild(renderResults());
+  } else {
+    visited.add(h); saveVisited();
+    app.appendChild(topbar()); app.appendChild(renderArticle(BY_ID[h]));
+  }
+  app.appendChild(footer());
+  window.scrollTo(0,keepScroll===true?y:0);
+}
+window.addEventListener("hashchange",()=>render());
+render();
+</script>
+
+</body></html>
